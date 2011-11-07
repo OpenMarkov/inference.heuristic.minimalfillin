@@ -1,9 +1,9 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.openmarkov</groupId>
-  <artifactId>org.openmarkov.inference.heuristic.minimalfillin</artifactId>
+  <artifactId>org.openmarkov.inference.heuristic.minimalFillIn</artifactId>
   <version>0.0.1</version>
-  <name>org.openmarkov.inference.heuristic.minimalfillin</name>
+  <name>org.openmarkov.inference.heuristic.minimalFillIn</name>
   <description>Minimal Fill-in inference heuristic</description>
   
     <properties>
