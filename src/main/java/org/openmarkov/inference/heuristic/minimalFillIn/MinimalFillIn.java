@@ -13,7 +13,7 @@ import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.Variable;
 
 
-/** Chooses the node that adds less links in network when eliminated. */
+/** Chooses the node that adds less links in network when eliminated.sss */
 public class MinimalFillIn extends EliminationHeuristic {
 
 	
