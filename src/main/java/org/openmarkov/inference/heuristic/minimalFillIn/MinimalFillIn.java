@@ -14,6 +14,11 @@ import java.util.ArrayList;
 import javax.swing.event.UndoableEditEvent;
 
 import org.openmarkov.core.action.PNUndoableEditEvent;
+import org.openmarkov.core.exception.CanNotDoEditException;
+import org.openmarkov.core.exception.ConstraintViolationException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
+import org.openmarkov.core.exception.NotEnoughMemoryException;
+import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.graph.Graph;
 import org.openmarkov.core.model.graph.Node;
@@ -33,7 +38,6 @@ public class MinimalFillIn extends EliminationHeuristic {
 	}
 
 	// Methods
-	@Override
 	/** @return Variable with minimal fill-in. */
 	public Variable getVariableToDelete() {
 		Graph graph = probNet.getGraph();
@@ -62,9 +66,6 @@ public class MinimalFillIn extends EliminationHeuristic {
 		return null;
 	}
 
-	public void undoableEditWillHappen(PNUndoableEditEvent e) {
-	}
-
 	/** @param node. <code>Node</code>
 	 * @return Fill-in of node = number of links that need to be added to the 
 	 *  graph due to its elimination. */
@@ -84,13 +85,18 @@ public class MinimalFillIn extends EliminationHeuristic {
 		return fillIn;
 	}
 
-	public void undoEditHappened(PNUndoableEditEvent event) {
+	@Override
+	public void undoableEditWillHappen(UndoableEditEvent event)
+			throws ConstraintViolationException, CanNotDoEditException,
+			NotEnoughMemoryException, NonProjectablePotentialException,
+			WrongCriterionException {
+		// Does nothing
+	}
+
+	@Override
+	public void undoEditHappened(UndoableEditEvent event) {
 		// TODO Auto-generated method stub
 		
 	}
 	
-	public void undoableEditHappened(UndoableEditEvent event) {
-	}
-	
-
 }
