@@ -10,6 +10,7 @@
 package org.openmarkov.inference.heuristic.minimalFillIn;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 
 import javax.swing.event.UndoableEditEvent;
 
@@ -24,7 +25,8 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.Variable;
 
-/** Chooses the node that adds less links in network when eliminated. */
+/** Chooses the node that adds less links in network when eliminated.
+ * @author marias */
 public class MinimalFillIn extends EliminationHeuristic {
 
 	
@@ -38,8 +40,10 @@ public class MinimalFillIn extends EliminationHeuristic {
 	/** @return Variable with minimal fill-in. */
 	public Variable getVariableToDelete() {
 		int i = variablesToEliminate.size();
-		ArrayList<Variable> lastArray;
-		while ((lastArray = variablesToEliminate.get(--i)).size() == 0 && i >= 0);
+		ArrayList<Variable> lastArray = null;
+		do {
+			lastArray = variablesToEliminate.get(--i);
+		} while (lastArray.size() == 0 && i > 0);
 		
 		ArrayList<Node> nodesToDelete = new ArrayList<Node>();
 		for (Variable variable : lastArray) {
@@ -69,19 +73,19 @@ public class MinimalFillIn extends EliminationHeuristic {
 	 * @return Fill-in of node = number of links that need to be added to the 
 	 *  graph due to its elimination. */
 	private int getFillIn(Node node) {
-		ArrayList<Node> siblings = node.getSiblings();
-		int numSiblings = siblings.size();
+		HashSet<Node> neighbors = new HashSet<Node>(node.getNeighbors());
 		int fillIn = 0;
-		for (int i = 0; i < numSiblings - 1; i++) {
-			Node node1 = siblings.get(i);
-			for (int j = i + 1; j < numSiblings; j++) {
-				Node node2 = siblings.get(j);
-				if (!node1.isSibling(node2)) {
-					fillIn++;
+		for (Node neighbor : neighbors) {
+			ArrayList<Node> neighborsOfNeighbor = neighbor.getNeighbors();
+			int linksAdded = neighborsOfNeighbor.size();
+			for (Node neighborOfNeighbor : neighborsOfNeighbor) {
+				if (neighbors.contains(neighborOfNeighbor) || node == neighborOfNeighbor) {
+					linksAdded--;
 				}
 			}
+			fillIn += linksAdded;
 		}
-		return fillIn;
+		return fillIn / 2;
 	}
 
 	@Override
