@@ -5,11 +5,21 @@ import static org.junit.Assert.*;
 import java.util.ArrayList;
 import java.util.HashSet;
 
+import javax.swing.undo.UndoableEdit;
+
 import org.junit.Before;
 import org.junit.Test;
+import org.openmarkov.core.action.PNUndoableEditEvent;
+import org.openmarkov.core.action.RemoveProbNodeEdit;
+import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.ProbNodeNotFoundException;
+import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
+import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.PotentialRole;
+import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.util.UtilTestMethods;
 
 /** @author marias */
@@ -21,17 +31,16 @@ public class MinimalFillInTest {
 	
 	@Before
 	public void setUp() throws Exception {
-		probNet = UtilTestMethods.createProbNet("A", "B", "C", "D", "E", "F", "G");
-		UtilTestMethods.addLink(probNet, "A", "B", false);
-		UtilTestMethods.addLink(probNet, "B", "C", false);
-		UtilTestMethods.addLink(probNet, "C", "D", false);
-		UtilTestMethods.addLink(probNet, "D", "E", false);
-		UtilTestMethods.addLink(probNet, "E", "F", false);
-		UtilTestMethods.addLink(probNet, "E", "G", false);
-		UtilTestMethods.addLink(probNet, "C", "G", false);
-		UtilTestMethods.addLink(probNet, "E", "C", false);
-		UtilTestMethods.addLink(probNet, "F", "A", false);
-		UtilTestMethods.addLink(probNet, "G", "B", false);
+		probNet = createProbNet("A", "B", "C", "D", "E", "F", "G");
+		addLink(probNet, "A", "B", false);
+		addLink(probNet, "B", "C", false);
+		addLink(probNet, "C", "D", false);
+		addLink(probNet, "D", "E", false);
+		addLink(probNet, "E", "F", false);
+		addLink(probNet, "E", "G", false);
+		addLink(probNet, "C", "G", false);
+		addLink(probNet, "E", "C", false);
+		addLink(probNet, "G", "B", false);
 		ArrayList<ArrayList<Variable>> listOfListsOfVariables = new ArrayList<ArrayList<Variable>>(1);
 		ArrayList<Variable> listOfVariables = probNet.getVariables();
 		listOfListsOfVariables.add(listOfVariables);
@@ -40,22 +49,65 @@ public class MinimalFillInTest {
 
 	@Test
 	public final void testGetVariableToDelete() throws ProbNodeNotFoundException {
-		assertTrue(heuristic.getVariableToDelete().getName().contentEquals("D")); // Filling D = 0
-		
-		// Filling A = G = F = 1
-		HashSet<Variable> variables = new HashSet<Variable>();
-		variables.add(heuristic.getVariableToDelete());
-		variables.add(heuristic.getVariableToDelete());
-		variables.add(heuristic.getVariableToDelete());
-		assertTrue(variables.contains(probNet.getVariable("A")));
-		assertTrue(variables.contains(probNet.getVariable("G")));
-		assertTrue(variables.contains(probNet.getVariable("F")));
-		
-		assertTrue(heuristic.getVariableToDelete().getName().contentEquals("B")); // Filling B = 2
+		ArrayList<Variable> variables;
+		variables = new ArrayList<Variable>();
+		variables.add(removeNextVariable(heuristic));
+		variables.add(removeNextVariable(heuristic));
+		variables.add(removeNextVariable(heuristic));
+		variables.add(removeNextVariable(heuristic));
+		variables.add(removeNextVariable(heuristic));
+		variables.add(removeNextVariable(heuristic));
+		variables.add(removeNextVariable(heuristic));
 
-		assertTrue(heuristic.getVariableToDelete().getName().contentEquals("C")); // Filling C = 3
-
-		assertTrue(heuristic.getVariableToDelete().getName().contentEquals("F")); // Filling F = 4
+		assertEquals(variables.get(0),probNet.getVariable("A"));
+		assertEquals(variables.get(1),probNet.getVariable("B"));
+		assertEquals(variables.get(2),probNet.getVariable("D"));
+		assertEquals(variables.get(3),probNet.getVariable("C"));
+		assertEquals(variables.get(4),probNet.getVariable("F"));
+		assertEquals(variables.get(5),probNet.getVariable("E"));
+		assertEquals(variables.get(6),probNet.getVariable("G"));
 	}
+	
+	private Variable removeNextVariable(EliminationHeuristic heuristic) {
+		Variable variable = heuristic.getVariableToDelete();
+		RemoveProbNodeEdit removeEdit = new RemoveProbNodeEdit(probNet, probNet.getProbNode(variable));
+		heuristic.undoableEditHappened(new PNUndoableEditEvent(this, removeEdit, probNet));
+		return variable;
+	}
+
+    /** Create a <code>ProbNet</code> with the variables names received. All variables are binary.
+     * @param variablesNames. <code>String[]</code> */
+    private ProbNet createProbNet(String ... variablesNames) {
+    	int numVariables = variablesNames.length;
+    	ProbNet probNet = new ProbNet();
+    	Variable[] variables = new Variable[numVariables];
+    	for (int i = 0; i < numVariables; i++) {
+    		variables[i] = new Variable(variablesNames[i], "positive", "negative");
+    		ProbNode probNode = probNet.addVariable(variables[i], NodeType.CHANCE);
+    		ArrayList<Variable> tablePotentialVariables = new ArrayList<Variable>(1);
+    		tablePotentialVariables.add(variables[i]);
+    		double[] table = {0.5, 0.5};
+    		TablePotential potential = 
+    				new TablePotential(tablePotentialVariables, PotentialRole.CONDITIONAL_PROBABILITY, table);
+    		probNode.addPotential(potential);
+    	}
+    	return probNet;
+    }
+
+    /** Adds a link between two variables. The method assumes there are no problems.
+     * @param probNet
+     * @param variableName1
+     * @param variableName2
+     * @param directed
+     * @throws ProbNodeNotFoundException
+     * @throws NodeNotFoundException
+     */
+    private void addLink(ProbNet probNet, String variableName1, String variableName2, boolean directed) 
+    		throws ProbNodeNotFoundException, NodeNotFoundException {
+    	Variable variable1 = probNet.getVariable(variableName1);
+    	Variable variable2 = probNet.getVariable(variableName2);
+    	probNet.addLink(variable1, variable2, directed);
+    }
+
 
 }

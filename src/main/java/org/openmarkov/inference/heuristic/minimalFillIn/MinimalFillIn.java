@@ -10,6 +10,7 @@
 package org.openmarkov.inference.heuristic.minimalFillIn;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 
 import javax.swing.event.UndoableEditEvent;
@@ -20,6 +21,7 @@ import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
+import org.openmarkov.core.model.graph.Graph;
 import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
@@ -29,34 +31,49 @@ import org.openmarkov.core.model.network.Variable;
  * @author marias */
 public class MinimalFillIn extends EliminationHeuristic {
 
+	// Attributes
+	/** Stores a coy of the <code>ProbNode</code> <code>Graph</code> */
+	private Graph graph;
+	
+	/** Localize each <code>Node</code> in the <code>Graph</code> given a <code>Variable</code> */
+	private HashMap<Variable, Node> variablesNodes;
 	
 	// Constructor
 	public MinimalFillIn(ProbNet probNet, 
 			ArrayList<ArrayList<Variable>> variablesToEliminate) {
 		super(probNet, variablesToEliminate);
+		graph = probNet.getGraph().copy();
+		variablesNodes = new HashMap<Variable, Node>(); 
+		ArrayList<Node> nodes = graph.getNodes();
+		for (Node node : nodes) {
+			// Sets the variable as object
+			Variable variable = ((ProbNode)node.getObject()).getVariable(); 
+			node.setObject(variable);
+			variablesNodes.put(variable, node);
+		}
 	}
 
 	// Methods
 	/** @return Variable with minimal fill-in. */
 	public Variable getVariableToDelete() {
-		int i = variablesToEliminate.size();
+		int numVariablesToEliminate = variablesToEliminate.size();
 		ArrayList<Variable> lastArray = null;
 		do {
-			lastArray = variablesToEliminate.get(--i);
-		} while (lastArray.size() == 0 && i > 0);
+			lastArray = variablesToEliminate.get(--numVariablesToEliminate);
+		} while (lastArray.size() == 0 && numVariablesToEliminate > 0);
 		
 		ArrayList<Node> nodesToDelete = new ArrayList<Node>();
 		for (Variable variable : lastArray) {
-			nodesToDelete.add(probNet.getProbNode(variable).getNode());
+			nodesToDelete.add(variablesNodes.get(variable));
 		}
 
 		int minimalFillIn = Integer.MAX_VALUE;
 		Node minNode = null;
-		for (Node node : nodesToDelete) {
+		int numNodesToDelete = nodesToDelete.size();
+		for (int i = 0; i < numNodesToDelete && minimalFillIn > 0; i++) {
+			Node node = nodesToDelete.get(i);
 			int fillIn = getFillIn(node);
-			if (fillIn == 0) {
-				minNode = node;
-			} else if (fillIn < minimalFillIn) {
+			if (fillIn < minimalFillIn) {
 				minimalFillIn = fillIn;
 				minNode = node;
 			}
@@ -64,7 +81,7 @@ public class MinimalFillIn extends EliminationHeuristic {
 		
 		Variable variable = null;
 		if (minNode != null) {
-			variable = ((ProbNode)(minNode.getObject())).getVariable();
+			variable = (Variable)(minNode.getObject());
 		}
 		return variable;
 	}
@@ -73,19 +90,19 @@ public class MinimalFillIn extends EliminationHeuristic {
 	 * @return Fill-in of node = number of links that need to be added to the 
 	 *  graph due to its elimination. */
 	private int getFillIn(Node node) {
-		HashSet<Node> neighbors = new HashSet<Node>(node.getNeighbors());
+		ArrayList<Node> neighbors = node.getNeighbors();
 		int fillIn = 0;
-		for (Node neighbor : neighbors) {
-			ArrayList<Node> neighborsOfNeighbor = neighbor.getNeighbors();
-			int linksAdded = neighborsOfNeighbor.size();
-			for (Node neighborOfNeighbor : neighborsOfNeighbor) {
-				if (neighbors.contains(neighborOfNeighbor) || node == neighborOfNeighbor) {
-					linksAdded--;
+		int numNeighbors = neighbors.size();
+		for (int i = 0; i < numNeighbors - 1; i++) {
+			Node nodeI = neighbors.get(i);
+			for (int j = i + 1; j < numNeighbors; j++) {
+				Node nodeJ = neighbors.get(j);
+				if (!nodeI.isNeighbor(nodeJ)) {
+					fillIn++;
 				}
 			}
-			fillIn += linksAdded;
 		}
-		return fillIn / 2;
+		return fillIn;
 	}
 
 	@Override
@@ -97,8 +114,28 @@ public class MinimalFillIn extends EliminationHeuristic {
 	}
 
 	@Override
+	public void undoableEditHappened(UndoableEditEvent event) {
+		super.undoableEditHappened(event);
+		Variable variable = getEventVariable(event);
+		// Create links in graph
+		Node nodeToRemove = variablesNodes.get(variable);
+		ArrayList<Node> neighborsOfNodeToRemove = nodeToRemove.getNeighbors();
+		int numNeighbors = neighborsOfNodeToRemove.size();
+		for (int i = 0; i < numNeighbors - 1; i ++) {
+			Node neighborI = neighborsOfNodeToRemove.get(i);
+			for (int j = i + 1; j < numNeighbors; j++) {
+				Node neighborJ = neighborsOfNodeToRemove.get(j);
+				if (!neighborI.isNeighbor(neighborJ)) {
+					graph.addLink(neighborI, neighborJ, false);
+				}
+			}
+		}
+		// Update internal data structures
+		graph.removeNode(variablesNodes.get(variable));
+		variablesNodes.remove(variable);
+	}
+	
 	public void undoEditHappened(UndoableEditEvent event) {
-		// TODO Auto-generated method stub
 	}
 	
 }
