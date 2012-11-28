@@ -1,11 +1,9 @@
 package org.openmarkov.inference.heuristic.minimalFillIn;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
 
 import java.util.ArrayList;
-import java.util.HashSet;
-
-import javax.swing.undo.UndoableEdit;
+import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -20,7 +18,6 @@ import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.core.util.UtilTestMethods;
 
 /** @author marias */
 public class MinimalFillInTest {
@@ -41,8 +38,8 @@ public class MinimalFillInTest {
 		addLink(probNet, "C", "G", false);
 		addLink(probNet, "E", "C", false);
 		addLink(probNet, "G", "B", false);
-		ArrayList<ArrayList<Variable>> listOfListsOfVariables = new ArrayList<ArrayList<Variable>>(1);
-		ArrayList<Variable> listOfVariables = probNet.getVariables();
+		List<List<Variable>> listOfListsOfVariables = new ArrayList<>(1);
+		List<Variable> listOfVariables = probNet.getVariables();
 		listOfListsOfVariables.add(listOfVariables);
 		heuristic = new MinimalFillIn(probNet, listOfListsOfVariables);
 	}

@@ -11,7 +11,7 @@ package org.openmarkov.inference.heuristic.minimalFillIn;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.List;
 
 import javax.swing.event.UndoableEditEvent;
 
@@ -40,7 +40,7 @@ public class MinimalFillIn extends EliminationHeuristic {
 	
 	// Constructor
 	public MinimalFillIn(ProbNet probNet, 
-			ArrayList<ArrayList<Variable>> variablesToEliminate) {
+			List<List<Variable>> variablesToEliminate) {
 		super(probNet, variablesToEliminate);
 		graph = probNet.getGraph().copy();
 		variablesNodes = new HashMap<Variable, Node>(); 
@@ -57,12 +57,12 @@ public class MinimalFillIn extends EliminationHeuristic {
 	/** @return Variable with minimal fill-in. */
 	public Variable getVariableToDelete() {
 		int numVariablesToEliminate = variablesToEliminate.size();
-		ArrayList<Variable> lastArray = null;
+		List<Variable> lastArray = null;
 		do {
 			lastArray = variablesToEliminate.get(--numVariablesToEliminate);
 		} while (lastArray.size() == 0 && numVariablesToEliminate > 0);
 		
-		ArrayList<Node> nodesToDelete = new ArrayList<Node>();
+		List<Node> nodesToDelete = new ArrayList<Node>();
 		for (Variable variable : lastArray) {
 			nodesToDelete.add(variablesNodes.get(variable));
 		}
