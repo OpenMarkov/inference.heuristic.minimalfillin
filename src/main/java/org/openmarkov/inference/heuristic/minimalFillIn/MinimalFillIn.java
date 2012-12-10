@@ -18,7 +18,6 @@ import javax.swing.event.UndoableEditEvent;
 import org.openmarkov.core.exception.CanNotDoEditException;
 import org.openmarkov.core.exception.ConstraintViolationException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
-import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.graph.Graph;
@@ -44,7 +43,7 @@ public class MinimalFillIn extends EliminationHeuristic {
 		super(probNet, variablesToEliminate);
 		graph = probNet.getGraph().copy();
 		variablesNodes = new HashMap<Variable, Node>(); 
-		ArrayList<Node> nodes = graph.getNodes();
+		List<Node> nodes = graph.getNodes();
 		for (Node node : nodes) {
 			// Sets the variable as object
 			Variable variable = ((ProbNode)node.getObject()).getVariable(); 
@@ -90,7 +89,7 @@ public class MinimalFillIn extends EliminationHeuristic {
 	 * @return Fill-in of node = number of links that need to be added to the 
 	 *  graph due to its elimination. */
 	private int getFillIn(Node node) {
-		ArrayList<Node> neighbors = node.getNeighbors();
+		List<Node> neighbors = node.getNeighbors();
 		int fillIn = 0;
 		int numNeighbors = neighbors.size();
 		for (int i = 0; i < numNeighbors - 1; i++) {
@@ -108,8 +107,7 @@ public class MinimalFillIn extends EliminationHeuristic {
 	@Override
 	public void undoableEditWillHappen(UndoableEditEvent event)
 			throws ConstraintViolationException, CanNotDoEditException,
-			NotEnoughMemoryException, NonProjectablePotentialException,
-			WrongCriterionException {
+			NonProjectablePotentialException, WrongCriterionException {
 		// Does nothing
 	}
 
@@ -119,7 +117,7 @@ public class MinimalFillIn extends EliminationHeuristic {
 		Variable variable = getEventVariable(event);
 		// Create links in graph
 		Node nodeToRemove = variablesNodes.get(variable);
-		ArrayList<Node> neighborsOfNodeToRemove = nodeToRemove.getNeighbors();
+		List<Node> neighborsOfNodeToRemove = nodeToRemove.getNeighbors();
 		int numNeighbors = neighborsOfNodeToRemove.size();
 		for (int i = 0; i < numNeighbors - 1; i ++) {
 			Node neighborI = neighborsOfNodeToRemove.get(i);
