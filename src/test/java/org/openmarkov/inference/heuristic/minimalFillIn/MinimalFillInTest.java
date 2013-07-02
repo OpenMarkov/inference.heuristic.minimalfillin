@@ -80,7 +80,7 @@ public class MinimalFillInTest {
     	Variable[] variables = new Variable[numVariables];
     	for (int i = 0; i < numVariables; i++) {
     		variables[i] = new Variable(variablesNames[i], "positive", "negative");
-    		ProbNode probNode = probNet.addVariable(variables[i], NodeType.CHANCE);
+    		ProbNode probNode = probNet.addProbNode(variables[i], NodeType.CHANCE);
     		ArrayList<Variable> tablePotentialVariables = new ArrayList<Variable>(1);
     		tablePotentialVariables.add(variables[i]);
     		double[] table = {0.5, 0.5};
