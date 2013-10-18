@@ -55,32 +55,34 @@ public class MinimalFillIn extends EliminationHeuristic {
 	// Methods
 	/** @return Variable with minimal fill-in. */
 	public Variable getVariableToDelete() {
-		int numVariablesToEliminate = variablesToEliminate.size();
-		List<Variable> lastArray = null;
-		do {
-			lastArray = variablesToEliminate.get(--numVariablesToEliminate);
-		} while (lastArray.size() == 0 && numVariablesToEliminate > 0);
-		
-		List<Node> nodesToDelete = new ArrayList<Node>();
-		for (Variable variable : lastArray) {
-			nodesToDelete.add(variablesNodes.get(variable));
-		}
-
-		int minimalFillIn = Integer.MAX_VALUE;
-		Node minNode = null;
-		int numNodesToDelete = nodesToDelete.size();
-		for (int i = 0; i < numNodesToDelete && minimalFillIn > 0; i++) {
-			Node node = nodesToDelete.get(i);
-			int fillIn = getFillIn(node);
-			if (fillIn < minimalFillIn) {
-				minimalFillIn = fillIn;
-				minNode = node;
-			}
-		}
-		
 		Variable variable = null;
-		if (minNode != null) {
-			variable = (Variable)(minNode.getObject());
+		int variableListIndex = variablesToEliminate.size() - 1;
+		
+		while (variableListIndex >= 0 && variablesToEliminate.get(variableListIndex).size() == 0) {
+			--variableListIndex;
+		} 
+		if(variableListIndex >= 0)
+		{
+			List<Variable> candidateVariables = variablesToEliminate.get(variableListIndex);
+			List<Node> candidateNodes = new ArrayList<Node>();
+			for (Variable candidateVariable : candidateVariables) {
+				candidateNodes.add(variablesNodes.get(candidateVariable));
+			}
+	
+			int minimalFillIn = Integer.MAX_VALUE;
+			Node minNode = null;
+			int numCandidateNodes = candidateNodes.size();
+			for (int i = 0; i < numCandidateNodes && minimalFillIn > 0; i++) {
+				int fillIn = getFillIn(candidateNodes.get(i));
+				if (fillIn < minimalFillIn) {
+					minimalFillIn = fillIn;
+					minNode = candidateNodes.get(i);
+				}
+			}
+			
+			if (minNode != null) {
+				variable = (Variable)minNode.getObject();
+			}
 		}
 		return variable;
 	}
