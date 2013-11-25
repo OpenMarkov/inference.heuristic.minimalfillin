@@ -10,17 +10,22 @@ import org.junit.Test;
 import org.openmarkov.core.action.PNUndoableEditEvent;
 import org.openmarkov.core.action.RemoveProbNodeEdit;
 import org.openmarkov.core.exception.NodeNotFoundException;
+import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.ProbNodeNotFoundException;
+import org.openmarkov.core.inference.InferenceAlgorithm;
+import org.openmarkov.core.inference.InferenceAlgorithmTests;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
+import org.openmarkov.core.inference.heuristic.HeuristicFactory;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.inference.variableElimination.VariableElimination;
 
 /** @author marias */
-public class MinimalFillInTest {
+public class MinimalFillInTest extends InferenceAlgorithmTests{
 
 	MinimalFillIn heuristic;
 	
@@ -105,6 +110,20 @@ public class MinimalFillInTest {
     	Variable variable2 = probNet.getVariable(variableName2);
     	probNet.addLink(variable1, variable2, directed);
     }
+
+	@Override
+	public InferenceAlgorithm buildInferenceAlgorithm(ProbNet probNet)
+			throws NotEvaluableNetworkException {
+		InferenceAlgorithm inferenceAlgorithm = new VariableElimination(probNet);
+		inferenceAlgorithm.setHeuristicFactory(new HeuristicFactory() {
+			
+			@Override
+			public EliminationHeuristic getHeuristic(ProbNet probNet, List<List<Variable>> variables) {
+				return new MinimalFillIn(probNet, variables);
+			}
+		});
+		return inferenceAlgorithm;
+	}
 
 
 }
