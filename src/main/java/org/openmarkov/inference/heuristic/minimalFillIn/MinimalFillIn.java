@@ -20,10 +20,8 @@ import org.openmarkov.core.exception.ConstraintViolationException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
-import org.openmarkov.core.model.graph.Graph;
-import org.openmarkov.core.model.graph.Node;
+import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.Variable;
 
 /** Chooses the node that adds less links in network when eliminated.
@@ -31,8 +29,8 @@ import org.openmarkov.core.model.network.Variable;
 public class MinimalFillIn extends EliminationHeuristic {
 
 	// Attributes
-	/** Stores a coy of the <code>ProbNode</code> <code>Graph</code> */
-	private Graph graph;
+	/** Stores a copy of the <code>ProbNode</code> <code>Graph</code> */
+	private ProbNet graph;
 	
 	/** Localize each <code>Node</code> in the <code>Graph</code> given a <code>Variable</code> */
 	private HashMap<Variable, Node> variablesNodes;
@@ -41,13 +39,12 @@ public class MinimalFillIn extends EliminationHeuristic {
 	public MinimalFillIn(ProbNet probNet, 
 			List<List<Variable>> variablesToEliminate) {
 		super(probNet, variablesToEliminate);
-		graph = probNet.getGraph().copy();
+		graph = probNet.copy();
 		variablesNodes = new HashMap<Variable, Node>(); 
 		List<Node> nodes = graph.getNodes();
 		for (Node node : nodes) {
 			// Sets the variable as object
-			Variable variable = ((ProbNode)node.getObject()).getVariable(); 
-			node.setObject(variable);
+			Variable variable = node.getVariable(); 
 			variablesNodes.put(variable, node);
 		}
 	}
@@ -81,7 +78,7 @@ public class MinimalFillIn extends EliminationHeuristic {
 			}
 			
 			if (minNode != null) {
-				variable = (Variable)minNode.getObject();
+				variable = minNode.getVariable();
 			}
 		}
 		return variable;

@@ -18,7 +18,7 @@ import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.heuristic.HeuristicFactory;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.ProbNode;
+import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
@@ -72,7 +72,7 @@ public class MinimalFillInTest extends InferenceAlgorithmTests{
 	
 	private Variable removeNextVariable(EliminationHeuristic heuristic) {
 		Variable variable = heuristic.getVariableToDelete();
-		RemoveProbNodeEdit removeEdit = new RemoveProbNodeEdit(probNet, probNet.getProbNode(variable));
+		RemoveProbNodeEdit removeEdit = new RemoveProbNodeEdit(probNet, probNet.getNode(variable));
 		heuristic.undoableEditHappened(new PNUndoableEditEvent(this, removeEdit, probNet));
 		return variable;
 	}
@@ -85,7 +85,7 @@ public class MinimalFillInTest extends InferenceAlgorithmTests{
     	Variable[] variables = new Variable[numVariables];
     	for (int i = 0; i < numVariables; i++) {
     		variables[i] = new Variable(variablesNames[i], "positive", "negative");
-    		ProbNode probNode = probNet.addProbNode(variables[i], NodeType.CHANCE);
+    		Node probNode = probNet.addNode(variables[i], NodeType.CHANCE);
     		ArrayList<Variable> tablePotentialVariables = new ArrayList<Variable>(1);
     		tablePotentialVariables.add(variables[i]);
     		double[] table = {0.5, 0.5};
