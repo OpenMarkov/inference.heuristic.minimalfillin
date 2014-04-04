@@ -8,10 +8,10 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import org.openmarkov.core.action.PNUndoableEditEvent;
-import org.openmarkov.core.action.RemoveProbNodeEdit;
+import org.openmarkov.core.action.RemoveNodeEdit;
 import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
-import org.openmarkov.core.exception.ProbNodeNotFoundException;
+import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.InferenceAlgorithmTests;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
@@ -50,7 +50,7 @@ public class MinimalFillInTest extends InferenceAlgorithmTests{
 	}
 
 	@Test
-	public final void testGetVariableToDelete() throws ProbNodeNotFoundException {
+	public final void testGetVariableToDelete() throws NodeNotFoundException {
 		ArrayList<Variable> variables;
 		variables = new ArrayList<Variable>();
 		variables.add(removeNextVariable(heuristic));
@@ -72,7 +72,7 @@ public class MinimalFillInTest extends InferenceAlgorithmTests{
 	
 	private Variable removeNextVariable(EliminationHeuristic heuristic) {
 		Variable variable = heuristic.getVariableToDelete();
-		RemoveProbNodeEdit removeEdit = new RemoveProbNodeEdit(probNet, probNet.getNode(variable));
+		RemoveNodeEdit removeEdit = new RemoveNodeEdit(probNet, probNet.getNode(variable));
 		heuristic.undoableEditHappened(new PNUndoableEditEvent(this, removeEdit, probNet));
 		return variable;
 	}
@@ -85,13 +85,13 @@ public class MinimalFillInTest extends InferenceAlgorithmTests{
     	Variable[] variables = new Variable[numVariables];
     	for (int i = 0; i < numVariables; i++) {
     		variables[i] = new Variable(variablesNames[i], "positive", "negative");
-    		Node probNode = probNet.addNode(variables[i], NodeType.CHANCE);
+    		Node node = probNet.addNode(variables[i], NodeType.CHANCE);
     		ArrayList<Variable> tablePotentialVariables = new ArrayList<Variable>(1);
     		tablePotentialVariables.add(variables[i]);
     		double[] table = {0.5, 0.5};
     		TablePotential potential = 
     				new TablePotential(tablePotentialVariables, PotentialRole.CONDITIONAL_PROBABILITY, table);
-    		probNode.addPotential(potential);
+    		node.addPotential(potential);
     	}
     	return probNet;
     }
@@ -101,11 +101,11 @@ public class MinimalFillInTest extends InferenceAlgorithmTests{
      * @param variableName1
      * @param variableName2
      * @param directed
-     * @throws ProbNodeNotFoundException
+     * @throws NodeNotFoundException
      * @throws NodeNotFoundException
      */
     private void addLink(ProbNet probNet, String variableName1, String variableName2, boolean directed) 
-    		throws ProbNodeNotFoundException, NodeNotFoundException {
+    		throws NodeNotFoundException, NodeNotFoundException {
     	Variable variable1 = probNet.getVariable(variableName1);
     	Variable variable2 = probNet.getVariable(variableName2);
     	probNet.addLink(variable1, variable2, directed);

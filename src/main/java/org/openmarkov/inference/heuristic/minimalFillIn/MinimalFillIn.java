@@ -29,7 +29,7 @@ import org.openmarkov.core.model.network.Variable;
 public class MinimalFillIn extends EliminationHeuristic {
 
 	// Attributes
-	/** Stores a copy of the <code>ProbNode</code> <code>Graph</code> */
+	/** Stores a copy of the <code>Node</code> <code>Graph</code> */
 	private ProbNet graph;
 	
 	/** Localize each <code>Node</code> in the <code>Graph</code> given a <code>Variable</code> */
