@@ -11,9 +11,8 @@ import org.openmarkov.core.action.PNUndoableEditEvent;
 import org.openmarkov.core.action.RemoveNodeEdit;
 import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
-import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.inference.InferenceAlgorithm;
-import org.openmarkov.core.inference.InferenceAlgorithmTests;
+import org.openmarkov.core.inference.InferenceAlgorithmBNTest;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.heuristic.HeuristicFactory;
 import org.openmarkov.core.model.network.NodeType;
@@ -25,7 +24,7 @@ import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.inference.variableElimination.VariableElimination;
 
 /** @author marias */
-public class MinimalFillInTest extends InferenceAlgorithmTests{
+public class MinimalFillInTest extends InferenceAlgorithmBNTest {
 
 	MinimalFillIn heuristic;
 	
