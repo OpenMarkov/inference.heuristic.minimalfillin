@@ -2,7 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.openmarkov</groupId>
   <artifactId>org.openmarkov.inference.heuristic.minimalFillIn</artifactId>
-  <version>0.1.5-SNAPSHOT</version>
+  <version>0.1.5</version>
   <name>org.openmarkov.inference.heuristic.minimalFillIn</name>
   <description>Minimal Fill-in inference heuristic</description>
   
@@ -53,13 +53,13 @@
       <dependency>
         <groupId>org.openmarkov</groupId>
         <artifactId>org.openmarkov.core</artifactId>
-        <version>0.1.5-SNAPSHOT</version>
+        <version>0.1.5</version>
       </dependency>
       
       <dependency>
             <groupId>org.openmarkov</groupId>
             <artifactId>org.openmarkov.core</artifactId>
-            <version>0.1.5-SNAPSHOT</version>
+            <version>0.1.5</version>
             <scope>test</scope>
             <type>test-jar</type>
         </dependency>
@@ -67,7 +67,7 @@
 	<dependency>
 		<groupId>org.openmarkov</groupId>
 		<artifactId>org.openmarkov.inference.variableElimination</artifactId>
-		<version>0.1.5-SNAPSHOT</version>
+		<version>0.1.5</version>
 		<scope>test</scope>
 	</dependency>
       
