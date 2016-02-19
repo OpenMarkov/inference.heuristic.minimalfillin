@@ -31,7 +31,7 @@ public class MinimalFillIn extends EliminationHeuristic {
 
 	// Attributes
 	/** Stores a copy of the <code>Node</code> <code>Graph</code> */
-	private ProbNet graph;
+	private ProbNet probNetCopy;
 	
 	/** Localize each <code>Node</code> in the <code>Graph</code> given a <code>Variable</code> */
 	private HashMap<Variable, Node> variablesNodes;
@@ -40,9 +40,9 @@ public class MinimalFillIn extends EliminationHeuristic {
 	public MinimalFillIn(ProbNet probNet, 
 			List<List<Variable>> variablesToEliminate) {
 		super(probNet, variablesToEliminate);
-		graph = probNet.copy();
+		probNetCopy = this.probNet.copy();
 		variablesNodes = new HashMap<Variable, Node>(); 
-		List<Node> nodes = graph.getNodes();
+		List<Node> nodes = probNetCopy.getNodes();
 		for (Node node : nodes) {
 			// Sets the variable as object
 			Variable variable = node.getVariable(); 
@@ -124,12 +124,12 @@ public class MinimalFillIn extends EliminationHeuristic {
 			for (int j = i + 1; j < numNeighbors; j++) {
 				Node neighborJ = neighborsOfNodeToRemove.get(j);
 				if (!neighborI.isNeighbor(neighborJ)) {
-					graph.addLink(neighborI, neighborJ, false);
+					probNetCopy.addLink(neighborI, neighborJ, false);
 				}
 			}
 		}
 		// Update internal data structures
-		graph.removeNode(variablesNodes.get(variable));
+		probNetCopy.removeNode(variablesNodes.get(variable));
 		variablesNodes.remove(variable);
 	}
 	
