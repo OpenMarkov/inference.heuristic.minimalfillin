@@ -83,7 +83,7 @@ public class MinimalFillIn extends EliminationHeuristic {
 		return variable;
 	}
 
-	/** @param node. <code>Node</code>
+	/** @param node <code>Node</code>
 	 * @return Fill-in of node = number of links that need to be added to the 
 	 *  graph due to its elimination. */
 	private int getFillIn(Node node) {
