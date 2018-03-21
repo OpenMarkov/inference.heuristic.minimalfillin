@@ -7,27 +7,6 @@
 
 package org.openmarkov.inference.heuristic.minimalFillIn;
 
-import static org.junit.Assert.assertEquals;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import org.junit.Before;
-import org.junit.Test;
-import org.openmarkov.core.action.PNUndoableEditEvent;
-import org.openmarkov.core.action.RemoveNodeEdit;
-import org.openmarkov.core.exception.NodeNotFoundException;
-import org.openmarkov.core.exception.NotEvaluableNetworkException;
-import org.openmarkov.core.inference.InferenceAlgorithm;
-import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
-import org.openmarkov.core.inference.heuristic.HeuristicFactory;
-import org.openmarkov.core.model.network.NodeType;
-import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.Node;
-import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.potential.PotentialRole;
-import org.openmarkov.core.model.network.potential.TablePotential;
-
 ///** @author Manuel Arias */
 //public class MinimalFillInTest extends InferenceAlgorithmBNTest {
 //
